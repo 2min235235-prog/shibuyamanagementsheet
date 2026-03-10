@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>日次チェックシート</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f2f5;
+  --surface: #ffffff;
+  --border: #e2e5ea;
+  --ink: #1a1d23;
+  --ink2: #5a6070;
+  --ink3: #9aa0ad;
+  --accent: #06c755; /* LINE green */
+  --accent2: #00b248;
+  --blue: #3b82f6;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Noto Sans JP', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 120px;
+}
+
+header {
+  background: var(--ink);
+  color: #fff;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+
+.logo { font-size: 17px; font-weight: 900; letter-spacing: 1px; }
+.logo span { color: var(--accent); }
+
+.header-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: #888;
+}
+
+.container { max-width: 680px; margin: 0 auto; padding: 20px 16px; }
+
+/* Staff input */
+.staff-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.staff-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+
+.staff-input {
+  flex: 1;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 15px;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: var(--ink);
+  transition: border-color 0.15s;
+}
+
+.staff-input:focus { outline: none; border-color: var(--blue); }
+
+/* Progress bar */
+.progress-wrap {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.progress-label { font-size: 13px; font-weight: 700; color: var(--ink2); }
+.progress-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--blue);
+}
+
+.progress-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--accent));
+  border-radius: 4px;
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+/* Section */
+.section {
+  background: var(--surface);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.section-header {
+  padding: 14px 20px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-header .icon { font-size: 16px; }
+
+/* Check item */
+.check-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+  gap: 14px;
+  user-select: none;
+}
+
+.check-item:last-child { border-bottom: none; }
+.check-item:active { background: #f8f9fb; }
+.check-item.done { background: #f0fdf4; }
+
+.check-box {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  font-size: 14px;
+}
+
+.check-item.done .check-box {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.check-label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.check-item.done .check-label {
+  color: var(--ink3);
+  text-decoration: line-through;
+}
+
+/* Stock items — with selector */
+.stock-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.stock-item:last-child { border-bottom: none; }
+
+.stock-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.stock-select {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: var(--ink);
+  cursor: pointer;
+  appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239aa0ad' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  min-width: 150px;
+}
+
+.stock-select:focus { outline: none; border-color: var(--blue); }
+.stock-select.ok { border-color: var(--accent); background-color: #f0fdf4; }
+.stock-select.low { border-color: var(--red); background-color: #fef2f2; }
+.stock-select.mid { border-color: var(--yellow); background-color: #fffbeb; }
+
+/* Suica section */
+.suica-wrap { padding: 14px 20px; }
+.suica-label { font-size: 13px; font-weight: 700; color: var(--ink2); margin-bottom: 8px; }
+.suica-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: var(--ink);
+}
+.suica-input:focus { outline: none; border-color: var(--blue); }
+
+/* Memo */
+.memo-wrap { padding: 14px 20px; border-top: 1px solid var(--border); }
+.memo-label { font-size: 13px; font-weight: 700; color: var(--ink2); margin-bottom: 8px; }
+.memo-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: var(--ink);
+  resize: vertical;
+  min-height: 72px;
+}
+.memo-input:focus { outline: none; border-color: var(--blue); }
+
+/* Bottom CTA */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  z-index: 100;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* make it actually center */
+.bottom-bar-outer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+  z-index: 100;
+}
+
+.bottom-bar-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  display: flex;
+  gap: 10px;
+}
+
+.btn-copy {
+  flex: 1;
+  padding: 14px;
+  background: var(--accent);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  font-family: 'Noto Sans JP', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: 0.5px;
+}
+
+.btn-copy:active { transform: scale(0.97); }
+.btn-copy:hover { background: var(--accent2); box-shadow: 0 4px 16px rgba(6,199,85,0.35); }
+
+/* Preview Modal */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  padding: 28px 24px 36px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 80vh;
+  animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  overflow-y: auto;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.modal-handle {
+  width: 40px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+
+.modal-title { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+.modal-sub { font-size: 13px; color: var(--ink3); margin-bottom: 18px; }
+
+.preview-box {
+  background: #f8f9fb;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--ink);
+  font-family: 'Noto Sans JP', sans-serif;
+  margin-bottom: 18px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.modal-btns { display: flex; gap: 10px; }
+
+.btn-close {
+  flex: 1;
+  padding: 13px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: var(--ink2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-line {
+  flex: 2;
+  padding: 13px;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  font-family: 'Noto Sans JP', sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+
+.btn-line:active { transform: scale(0.97); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  opacity: 0;
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 700;
+  z-index: 999;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">待機所備品管理<span>CHECK</span></div>
+  <div class="header-date" id="headerDate"></div>
+</header>
+
+<div class="container">
+
+  <!-- Staff -->
+  <div class="staff-card">
+    <div class="staff-label">👤 担当者名</div>
+    <input type="text" class="staff-input" id="staffName" placeholder="名前を入力">
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <div class="progress-label">📊 チェック進捗</div>
+      <div class="progress-count" id="progressCount">0 / 0</div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- Section 1: 洗濯・清掃 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">🧺</span> 洗濯・清掃
+    </div>
+    <div class="check-item" data-id="laundry-collect" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-label">洗濯物回収</div>
+    </div>
+    <div class="check-item" data-id="towel" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-label">タオル棚出し</div>
+    </div>
+    <div class="check-item" data-id="waterarea" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-label">水回り掃除</div>
+    </div>
+    <div class="check-item" data-id="vacuum" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-label">掃除機</div>
+    </div>
+    <div class="check-item" data-id="sheet" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-label">洗濯済み防水シーツ 確認</div>
+    </div>
+  </div>
+
+  <!-- Section 2: 準備・確認 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">✅</span> 準備・確認
+    </div>
+    <div class="check-item" data-id="nextday" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-label">翌日用の準備</div>
+    </div>
+    <div class="check-item" data-id="trash" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-label">ゴミ出し</div>
+    </div>
+    <div class="check-item" data-id="mset" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-label">Ⅿ性感セット 確認</div>
+    </div>
+    <div class="check-item" data-id="mensset" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-label">メンエスセット 確認</div>
+    </div>
+
+  </div>
+
+  <!-- Section 3: Suica/PASMO -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">🚃</span> Suica・PASMO 枚数確認
+    </div>
+    <div class="suica-wrap">
+      <div class="suica-label">確認した番号（例：2, 7, 10, 14）</div>
+      <input type="text" class="suica-input" id="suicaNumbers" placeholder="番号をカンマ区切りで入力">
+    </div>
+  </div>
+
+  <!-- Section 4: 備品ストック -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">📦</span> 備品ストックチェック
+    </div>
+
+    <div class="stock-item">
+      <div class="stock-name">オイル</div>
+      <select class="stock-select" id="stock-oil" onchange="updateStockStyle(this)">
+        <option value="">-- 選択 --</option>
+        <option value="ok">未開封1本以上 ✅</option>
+        <option value="mid">残り半分程度 ⚠️</option>
+        <option value="low">半分以下 ❗</option>
+        <option value="empty">ほぼなし 🚨</option>
+      </select>
+    </div>
+    <div class="stock-item">
+      <div class="stock-name">うがい薬</div>
+      <select class="stock-select" id="stock-ugai" onchange="updateStockStyle(this)">
+        <option value="">-- 選択 --</option>
+        <option value="ok">未開封1本以上 ✅</option>
+        <option value="mid">残り半分程度 ⚠️</option>
+        <option value="low">半分以下 ❗</option>
+        <option value="empty">ほぼなし 🚨</option>
+      </select>
+    </div>
+    <div class="stock-item">
+      <div class="stock-name">グリンス</div>
+      <select class="stock-select" id="stock-grins" onchange="updateStockStyle(this)">
+        <option value="">-- 選択 --</option>
+        <option value="ok">未開封1本以上 ✅</option>
+        <option value="mid">残り半分程度 ⚠️</option>
+        <option value="low">半分以下 ❗</option>
+        <option value="empty">ほぼなし 🚨</option>
+      </select>
+    </div>
+    <div class="stock-item">
+      <div class="stock-name">ローション</div>
+      <select class="stock-select" id="stock-lotion" onchange="updateStockStyle(this)">
+        <option value="">-- 選択 --</option>
+        <option value="ok">未開封1本以上 ✅</option>
+        <option value="mid">残り半分程度 ⚠️</option>
+        <option value="low">半分以下 ❗</option>
+        <option value="empty">ほぼなし 🚨</option>
+      </select>
+    </div>
+    <div class="stock-item">
+      <div class="stock-name">ゴム</div>
+      <select class="stock-select" id="stock-rubber" onchange="updateStockStyle(this)">
+        <option value="">-- 選択 --</option>
+        <option value="ok">未開封1箱以上 ✅</option>
+        <option value="mid">残り半分程度 ⚠️</option>
+        <option value="low">半分以下 ❗</option>
+        <option value="empty">ほぼなし 🚨</option>
+      </select>
+    </div>
+    <div class="stock-item">
+      <div class="stock-name">紙コップ</div>
+      <select class="stock-select" id="stock-cup" onchange="updateStockStyle(this)">
+        <option value="">-- 選択 --</option>
+        <option value="ok">未開封2袋以上 ✅</option>
+        <option value="mid">1袋残 ⚠️</option>
+        <option value="low">半分以下 ❗</option>
+        <option value="empty">ほぼなし 🚨</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Memo -->
+  <div class="section">
+    <div class="section-header"><span class="icon">📝</span> 備考・連絡事項</div>
+    <div class="memo-wrap">
+      <textarea class="memo-input" id="memoText" placeholder="特記事項があれば入力してください"></textarea>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom Bar -->
+<div class="bottom-bar-outer">
+  <div class="bottom-bar-inner">
+    <button class="btn-copy" onclick="openPreview()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.105.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.070 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+      </svg>
+      LINEにコピー
+    </button>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="overlay" id="previewOverlay" onclick="closePreviewOutside(event)">
+  <div class="modal" id="previewModal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📋 送信プレビュー</div>
+    <div class="modal-sub">内容を確認してコピーしてください</div>
+    <div class="preview-box" id="previewBox"></div>
+    <div class="modal-btns">
+      <button class="btn-close" onclick="closePreview()">閉じる</button>
+      <button class="btn-line" onclick="copyAndClose()">
+        📋 コピーする
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATE ──
+const today = new Date();
+const dateStr = today.toLocaleDateString('ja-JP', { year:'numeric', month:'long', day:'numeric', weekday:'short' });
+document.getElementById('headerDate').textContent = dateStr;
+
+// ── TOGGLE CHECK ──
+const checkIds = ['laundry-collect','towel','waterarea','vacuum','sheet','nextday','trash','mset','mensset'];
+const checkLabels = {
+  'laundry-collect': '洗濯物回収',
+  'towel': 'タオル棚出し',
+  'waterarea': '水回り掃除',
+  'vacuum': '掃除機',
+  'sheet': '洗濯済み防水シーツ',
+  'nextday': '翌日用の準備',
+  'trash': 'ゴミ出し',
+  'mset': 'Ⅿ性感セット確認',
+  'mensset': 'メンエスセット確認',
+};
+
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = document.querySelectorAll('.check-item').length;
+  const done = document.querySelectorAll('.check-item.done').length;
+  document.getElementById('progressCount').textContent = `${done} / ${total}`;
+  document.getElementById('progressFill').style.width = total ? `${(done/total)*100}%` : '0%';
+}
+
+// ── STOCK STYLE ──
+function updateStockStyle(sel) {
+  sel.className = 'stock-select';
+  const v = sel.value;
+  if (v === 'ok') sel.classList.add('ok');
+  else if (v === 'mid') sel.classList.add('mid');
+  else if (v === 'low' || v === 'empty') sel.classList.add('low');
+}
+
+// ── BUILD MESSAGE ──
+function buildMessage() {
+  const staff = document.getElementById('staffName').value.trim() || '（未入力）';
+  const suica = document.getElementById('suicaNumbers').value.trim();
+  const memo = document.getElementById('memoText').value.trim();
+
+  const d = today.toLocaleDateString('ja-JP', { month:'numeric', day:'numeric', weekday:'short' });
+
+  let msg = '';
+  msg += `📋 日次チェック報告\n`;
+  msg += `━━━━━━━━━━━━\n`;
+  msg += `📅 ${d}　担当：${staff}\n`;
+  msg += `━━━━━━━━━━━━\n\n`;
+
+  // Check items
+  msg += `【洗濯・清掃】\n`;
+  ['laundry-collect','towel','waterarea','vacuum','sheet'].forEach(id => {
+    const el = document.querySelector(`[data-id="${id}"]`);
+    const done = el && el.classList.contains('done');
+    msg += `${done ? '✅' : '⬜'} ${checkLabels[id]}\n`;
+  });
+
+  msg += `\n【準備・確認】\n`;
+  ['nextday','trash','mset','mensset'].forEach(id => {
+    const el = document.querySelector(`[data-id="${id}"]`);
+    const done = el && el.classList.contains('done');
+    msg += `${done ? '✅' : '⬜'} ${checkLabels[id]}\n`;
+  });
+
+  // Suica
+  msg += `\n【Suica・PASMO】\n`;
+  msg += suica ? `🚃 確認番号：${suica}\n` : `🚃 確認番号：未入力\n`;
+
+  // Stock
+  const stocks = [
+    { id: 'stock-oil', name: 'オイル' },
+    { id: 'stock-ugai', name: 'うがい薬' },
+    { id: 'stock-grins', name: 'グリンス' },
+    { id: 'stock-lotion', name: 'ローション' },
+    { id: 'stock-rubber', name: 'ゴム' },
+    { id: 'stock-cup', name: '紙コップ' },
+  ];
+  msg += `\n【備品ストック】\n`;
+  stocks.forEach(s => {
+    const sel = document.getElementById(s.id);
+    const val = sel ? sel.options[sel.selectedIndex].text : '未選択';
+    const isEmpty = !sel || sel.value === '';
+    msg += `📦 ${s.name}：${isEmpty ? '未確認' : val.replace(' ✅','').replace(' ⚠️','').replace(' ❗','').replace(' 🚨','')}\n`;
+  });
+
+  // Memo
+  if (memo) {
+    msg += `\n【備考】\n${memo}\n`;
+  }
+
+  msg += `\n━━━━━━━━━━━━\n以上です。`;
+  return msg;
+}
+
+// ── PREVIEW ──
+function openPreview() {
+  const msg = buildMessage();
+  document.getElementById('previewBox').textContent = msg;
+  document.getElementById('previewOverlay').classList.add('open');
+}
+
+function closePreview() {
+  document.getElementById('previewOverlay').classList.remove('open');
+}
+
+function closePreviewOutside(e) {
+  if (e.target === document.getElementById('previewOverlay')) closePreview();
+}
+
+function copyAndClose() {
+  const msg = buildMessage();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => {
+      closePreview();
+      showToast('✅ コピーしました！LINEに貼り付けてください');
+    });
+  } else {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = msg;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    closePreview();
+    showToast('✅ コピーしました！LINEに貼り付けてください');
+  }
+}
+
+// ── RESET ──
+function resetAll() {
+  if (!confirm('すべてリセットしますか？')) return;
+  document.querySelectorAll('.check-item').forEach(el => el.classList.remove('done'));
+  document.querySelectorAll('.stock-select').forEach(sel => {
+    sel.value = '';
+    sel.className = 'stock-select';
+  });
+  document.getElementById('suicaNumbers').value = '';
+  document.getElementById('memoText').value = '';
+  updateProgress();
+  showToast('🔄 リセットしました');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Init
+updateProgress();
+</script>
+</body>
+</html>
